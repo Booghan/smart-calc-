@@ -82,7 +82,7 @@
 
     .btn {
       width: 100%; padding: 12px; border: none; border-radius: 8px;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 14px;
+      font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
@@ -157,12 +157,12 @@
     <div id="tab-mail" class="tab-content active">
       <div class="card">
         <h2>Anonymous Head Office Relay</h2>
-        <p class="desc">Smart Identity Guard active: Automatically redacts names, branch clues, and 10-digit numbers before sending.</p>
+        <p class="desc">Smart Identity Guard active: Automatically redacts names, branch clues, and numbers.</p>
 
         <label>Select Recipient Preset</label>
         <select id="preset-email" onchange="applyPresetEmail()">
           <option value="">-- Enter Custom Email Below --</option>
-          <option value="hr@company.com">HR Department (Edit in Guard & Keys)</option>
+          <option value="hr@company.com">HR Department</option>
           <option value="vigilance@company.com">Vigilance / Audit Team</option>
           <option value="itsupport@company.com">IT Support Desk</option>
         </select>
@@ -187,7 +187,8 @@
         <div id="guard-warning" class="alert-box alert-warn"></div>
         <div id="mail-status" class="alert-box"></div>
 
-        <button class="btn btn-primary" onclick="sendAnonymousMail()">Clean & Send Anonymously</button>
+        <button class="btn btn-primary" onclick="sendAnonymousMail()">Send via Relay (Direct)</button>
+        <button class="btn btn-success" onclick="copyCleanMail()">Copy Clean Text (For Direct Gmail - Zero Spam)</button>
       </div>
     </div>
 
@@ -302,7 +303,7 @@
       <div class="card">
         <h2>Smart Identity Guard (Blocked Clues)</h2>
         <p class="desc">Comma-separated words that will be automatically erased if typed in an anonymous mail.</p>
-        <textarea id="blocked-words" style="min-height: 70px;">adithyan, nooranad, anutha, alappuzha, muthoot, നൂറനാട്, ആദിത്യൻ</textarea>
+        <textarea id="blocked-words" style="min-height: 70px;">adithyan, nooranad, anutha, alappuzha, muthoot, trivio, നൂറനാട്, ആദിത്യൻ</textarea>
         <button class="btn btn-primary" onclick="saveSettings()">Save Settings & Blocklist</button>
       </div>
 
@@ -321,7 +322,6 @@
   </div>
 
   <script>
-    // SECRET PIN TO UNLOCK VAULT (Type 1999 and press =)
     const SECRET_PIN = "1999";
     let calcExp = "";
 
@@ -390,7 +390,6 @@
       alert("Settings & Identity Guard updated!");
     }
 
-    // SMART IDENTITY GUARD
     function sanitizeText(text) {
       const rawWords = document.getElementById("blocked-words").value.split(",");
       let cleaned = text;
@@ -407,7 +406,6 @@
         }
       });
 
-      // Redact 10-digit phone numbers or long IDs
       const numRegex = /\b\d{8,14}\b/g;
       if (numRegex.test(cleaned)) {
         triggered = true;
@@ -423,7 +421,7 @@
       if (triggered) {
         bodyEl.value = cleaned;
         warnEl.style.display = "block";
-        warnEl.innerText = "Identity Guard Alert: A personal name, branch clue, or number was automatically removed to protect your anonymity.";
+        warnEl.innerText = "Identity Guard Alert: A personal name, branch clue, or number was automatically removed.";
       }
     }
 
@@ -438,15 +436,34 @@
       const body = document.getElementById("mail-body");
 
       if (type === "sys") {
-        sub.value = "Recurring Mahila Mitra Payment Sync & System Update Issue";
-        body.value = "Dear Team,\n\nWe are experiencing a recurring technical issue where customer EMI payments made via Mahila Mitra are not reflecting promptly in the system. Standard ticket closures without root-cause resolution are leading to customer dissatisfaction and reluctance toward upcoming EMI payments.\n\nKindly escalate this to the technical team for a permanent fix.\n\nRegards,\nField Operations Staff";
+        sub.value = "Request for Review: Mahila Mitra Payment Sync Delay";
+        body.value = "Dear Team,\n\nWe would like to bring to your kind attention a recurring technical delay where customer EMI payments completed through Mahila Mitra are not updating promptly in the system. When tickets are closed with only standard refund remarks instead of resolving the sync issue, customers hesitate to pay upcoming EMIs.\n\nKindly look into this technical issue for a permanent resolution.\n\nRegards,\nField Operations Staff";
       } else if (type === "holiday") {
-        sub.value = "Concern Regarding Off-Hours & Holiday Work Instructions";
-        body.value = "Dear HR Team,\n\nThis is to bring to your attention that field staff are frequently being instructed to work late beyond 5:30 PM and on scheduled holidays/Sundays without prior formal approval or compensatory off.\n\nWe request HR to ensure adherence to standard working hours and fair work-life balance across branches.\n\nRegards,\nConcerned Employee";
+        sub.value = "Feedback Regarding Off-Hours and Holiday Work Schedule";
+        body.value = "Dear HR Team,\n\nThis is to politely bring to your notice that field staff are frequently asked to work late beyond 5:30 PM as well as on scheduled holidays and Sundays without prior formal approval or compensatory off.\n\nWe request HR intervention to ensure standard working hours and fair work-life balance.\n\nRegards,\nConcerned Employee";
       } else if (type === "target") {
-        sub.value = "Feedback on Unreasonable Daily Collection & Field Pressure";
-        body.value = "Dear Management,\n\nField officers are facing extreme verbal pressure and late-night follow-up calls regarding daily targets despite consistent field efforts. A supportive and compliant collection environment will yield much better long-term portfolio quality.\n\nRegards,\nField Team";
+        sub.value = "Operational Feedback on Daily Collection Follow-ups";
+        body.value = "Dear Management,\n\nField officers are facing intense late-night follow-up calls and verbal pressure regarding daily collection targets despite consistent field efforts. A supportive and compliant approach will help maintain better long-term portfolio quality.\n\nRegards,\nField Team";
       }
+    }
+
+    function copyCleanMail() {
+      const subject = sanitizeText(document.getElementById("mail-subject").value.trim()).cleaned;
+      const message = sanitizeText(document.getElementById("mail-body").value.trim()).cleaned;
+      const statusEl = document.getElementById("mail-status");
+
+      if (!message) {
+        statusEl.className = "alert-box alert-warn";
+        statusEl.style.display = "block";
+        statusEl.innerText = "Message cannot be empty.";
+        return;
+      }
+
+      const fullText = (subject ? `Subject: ${subject}\n\n` : "") + message;
+      navigator.clipboard.writeText(fullText);
+      statusEl.className = "alert-box alert-ok";
+      statusEl.style.display = "block";
+      statusEl.innerText = "Clean text copied! Open Gmail (smart.desk.alert2026@gmail.com) and paste to send directly to Inbox.";
     }
 
     function sendAnonymousMail() {
@@ -470,7 +487,7 @@
 
       statusEl.className = "alert-box alert-ok";
       statusEl.style.display = "block";
-      statusEl.innerText = "Sending securely via relay...";
+      statusEl.innerText = "Sending via relay...";
 
       const serviceId = document.getElementById("cfg-service").value.trim();
       const templateId = document.getElementById("cfg-template").value.trim();
@@ -481,15 +498,14 @@
         message: message
       }).then(() => {
         statusEl.className = "alert-box alert-ok";
-        statusEl.innerText = "Sent successfully! No personal metadata attached.";
+        statusEl.innerText = "Sent successfully via relay!";
         document.getElementById("mail-body").value = "";
-      }).catch((err) => {
+      }).catch(() => {
         statusEl.className = "alert-box alert-warn";
-        statusEl.innerText = "Failed to send. Check internet connection or monthly EmailJS quota.";
+        statusEl.innerText = "Failed to send. Check internet connection or EmailJS quota.";
       });
     }
 
-    // GPS HELPER & LOGGERS
     function getGPS(callback) {
       if (!navigator.geolocation) {
         callback("GPS Unavailable");
@@ -573,7 +589,6 @@
       }
     }
 
-    // HR LEGAL NOTICE GENERATOR
     function generateHRDraft() {
       const name = document.getElementById("hr-name").value.trim() || "[Your Full Name]";
       const empId = document.getElementById("hr-empid").value.trim() || "[Employee ID & Designation]";
@@ -597,4 +612,3 @@
   </script>
 </body>
 </html>
-

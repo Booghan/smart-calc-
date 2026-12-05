@@ -1,614 +1,490 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Calculator</title>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #3b82f6;
-      --danger: #ef4444;
-      --success: #10b981;
-      --border: #334155;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    /* CALCULATOR DISGUISE UI */
-    #calc-screen {
-      display: flex; flex-direction: column; justify-content: flex-end;
-      height: 100vh; max-width: 480px; margin: 0 auto; padding: 20px; background: #000;
-    }
-    #calc-display {
-      width: 100%; text-align: right; font-size: 3rem; color: #fff;
-      padding: 20px 10px; overflow-x: auto; white-space: nowrap; min-height: 90px;
-    }
-    .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .calc-btn {
-      padding: 20px; font-size: 1.4rem; border: none; border-radius: 50%;
-      background: #1c1c1e; color: #fff; cursor: pointer; font-weight: 500;
-    }
-    .calc-btn:active { opacity: 0.7; }
-    .calc-op { background: #ff9f0a; color: #fff; }
-    .calc-top { background: #a5a5a5; color: #000; }
+        body {
+            background-color: #ffffff;
+            color: #1f1f1f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100dvh;
+            padding: 16px;
+        }
 
-    /* MAIN VAULT APP UI */
-    #vault-app { display: none; max-width: 600px; margin: 0 auto; padding-bottom: 80px; }
-    header {
-      background: var(--card); padding: 14px 16px; display: flex;
-      justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 10;
-    }
-    header h1 { font-size: 1.1rem; font-weight: 600; }
-    .lock-btn {
-      background: var(--danger); color: #fff; border: none; padding: 6px 12px;
-      border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
+        /* Medium-sized standard calculator frame */
+        .calc-container {
+            width: 100%;
+            max-width: 360px;
+            background: #ffffff;
+            border: 1px solid #e3e3e3;
+            border-radius: 24px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
 
-    /* NAVIGATION TABS */
-    .nav-tabs {
-      display: flex; overflow-x: auto; background: var(--card);
-      border-bottom: 1px solid var(--border); scrollbar-width: none;
-    }
-    .nav-tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      padding: 12px 14px; background: none; border: none; color: var(--muted);
-      font-size: 0.85rem; font-weight: 600; white-space: nowrap; cursor: pointer;
-      border-bottom: 2px solid transparent;
-    }
-    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .calc-display {
+            width: 100%;
+            height: 90px;
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-end;
+            overflow: hidden;
+        }
 
-    .tab-content { display: none; padding: 16px; }
-    .tab-content.active { display: block; }
+        .calc-history {
+            font-size: 14px;
+            color: #747775;
+            min-height: 18px;
+            margin-bottom: 4px;
+        }
 
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 10px; padding: 16px; margin-bottom: 16px;
-    }
-    .card h2 { font-size: 1rem; margin-bottom: 10px; color: #fff; }
-    .card p.desc { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+        .calc-screen {
+            font-size: 34px;
+            font-weight: 500;
+            color: #1f1f1f;
+            width: 100%;
+            text-align: right;
+            border: none;
+            background: transparent;
+            outline: none;
+        }
 
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 5px; margin-top: 10px; }
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: #0f172a; color: #fff; font-size: 0.9rem;
-    }
-    textarea { resize: vertical; min-height: 110px; }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
 
-    .btn {
-      width: 100%; padding: 12px; border: none; border-radius: 8px;
-      font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 12px;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        .btn {
+            height: 58px;
+            border-radius: 16px;
+            border: 1px solid #ececec;
+            background: #ffffff;
+            color: #1f1f1f;
+            font-size: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.15s ease, transform 0.05s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
 
-    .alert-box {
-      padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; margin-top: 10px; display: none;
-    }
-    .alert-warn { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; }
-    .alert-ok { background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #6ee7b7; }
+        .btn:active {
+            background: #f0f4f9;
+            transform: scale(0.97);
+        }
 
-    .log-item {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px; margin-top: 10px; font-size: 0.83rem;
-    }
-    .log-item small { color: var(--muted); display: block; margin-bottom: 4px; }
-    .law-block { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
-    .law-block h3 { font-size: 0.92rem; color: #60a5fa; margin-bottom: 4px; }
-    .law-block p { font-size: 0.83rem; color: #cbd5e1; line-height: 1.45; }
-  </style>
+        .btn-op {
+            background: #f8f9fa;
+            color: #0b57d0;
+            font-weight: 600;
+        }
+
+        .btn-clear {
+            background: #fce8e6;
+            color: #c5221f;
+            border-color: #fad2cf;
+            font-weight: 600;
+        }
+
+        .btn-eq {
+            background: #1f1f1f;
+            color: #ffffff;
+            border-color: #1f1f1f;
+            font-weight: 600;
+        }
+
+        .btn-eq:active {
+            background: #3c4043;
+        }
+
+        /* Secret Gemini-style Clean White Interface */
+        .desk-container {
+            display: none;
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border: 1px solid #e3e3e3;
+            border-radius: 24px;
+            padding: 22px;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .desk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .desk-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f1f1f;
+        }
+
+        .lock-btn {
+            background: #f8f9fa;
+            border: 1px solid #dadce0;
+            color: #1f1f1f;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #444746;
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #dadce0;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #1f1f1f;
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #1f1f1f;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 130px;
+            line-height: 1.5;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .send-btn {
+            flex: 2;
+            background: #1f1f1f;
+            color: #ffffff;
+            border: none;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .send-btn:disabled {
+            background: #9aa0a6;
+            cursor: not-allowed;
+        }
+
+        .copy-btn {
+            flex: 1;
+            background: #f8f9fa;
+            color: #1f1f1f;
+            border: 1px solid #dadce0;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .status-msg {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            display: none;
+            text-align: center;
+        }
+
+        .status-success {
+            background: #e6f4ea;
+            color: #137333;
+            border: 1px solid #ceead6;
+        }
+
+        .status-error {
+            background: #fce8e6;
+            color: #c5221f;
+            border: 1px solid #fad2cf;
+        }
+    </style>
 </head>
 <body>
 
-  <!-- 1. CALCULATOR DISGUISE SCREEN -->
-  <div id="calc-screen">
-    <div id="calc-display">0</div>
-    <div class="calc-grid">
-      <button class="calc-btn calc-top" onclick="calcClear()">AC</button>
-      <button class="calc-btn calc-top" onclick="calcInput('(')">(</button>
-      <button class="calc-btn calc-top" onclick="calcInput(')')">)</button>
-      <button class="calc-btn calc-op" onclick="calcInput('/')">÷</button>
-
-      <button class="calc-btn" onclick="calcInput('7')">7</button>
-      <button class="calc-btn" onclick="calcInput('8')">8</button>
-      <button class="calc-btn" onclick="calcInput('9')">9</button>
-      <button class="calc-btn calc-op" onclick="calcInput('*')">×</button>
-
-      <button class="calc-btn" onclick="calcInput('4')">4</button>
-      <button class="calc-btn" onclick="calcInput('5')">5</button>
-      <button class="calc-btn" onclick="calcInput('6')">6</button>
-      <button class="calc-btn calc-op" onclick="calcInput('-')">−</button>
-
-      <button class="calc-btn" onclick="calcInput('1')">1</button>
-      <button class="calc-btn" onclick="calcInput('2')">2</button>
-      <button class="calc-btn" onclick="calcInput('3')">3</button>
-      <button class="calc-btn calc-op" onclick="calcInput('+')">+</button>
-
-      <button class="calc-btn" onclick="calcInput('0')" style="grid-column: span 2; border-radius: 35px;">0</button>
-      <button class="calc-btn" onclick="calcInput('.')">.</button>
-      <button class="calc-btn calc-op" onclick="calcEqual()">=</button>
-    </div>
-  </div>
-
-  <!-- 2. MAIN SHIELD APP -->
-  <div id="vault-app">
-    <header>
-      <h1>Work Shield & Legal Vault</h1>
-      <button class="lock-btn" onclick="lockApp()">Lock</button>
-    </header>
-
-    <div class="nav-tabs">
-      <button class="tab-btn active" onclick="openTab('tab-mail', this)">Anon Mail</button>
-      <button class="tab-btn" onclick="openTab('tab-ot', this)">5:30 Overtime</button>
-      <button class="tab-btn" onclick="openTab('tab-vault', this)">Evidence Log</button>
-      <button class="tab-btn" onclick="openTab('tab-hr', this)">HR Legal Notice</button>
-      <button class="tab-btn" onclick="openTab('tab-laws', this)">Laws & Rights</button>
-      <button class="tab-btn" onclick="openTab('tab-settings', this)">Guard & Keys</button>
-    </div>
-
-    <!-- TAB 1: ANONYMOUS MAILER + SMART IDENTITY GUARD -->
-    <div id="tab-mail" class="tab-content active">
-      <div class="card">
-        <h2>Anonymous Head Office Relay</h2>
-        <p class="desc">Smart Identity Guard active: Automatically redacts names, branch clues, and numbers.</p>
-
-        <label>Select Recipient Preset</label>
-        <select id="preset-email" onchange="applyPresetEmail()">
-          <option value="">-- Enter Custom Email Below --</option>
-          <option value="hr@company.com">HR Department</option>
-          <option value="vigilance@company.com">Vigilance / Audit Team</option>
-          <option value="itsupport@company.com">IT Support Desk</option>
-        </select>
-
-        <label>Recipient Email (Manual or Preset)</label>
-        <input type="email" id="to-email" placeholder="example@company.com" />
-
-        <label>Quick Corporate Templates</label>
-        <select id="quick-template" onchange="applyQuickTemplate()">
-          <option value="">-- Write Custom Message --</option>
-          <option value="sys">System / Mahila Mitra Payment Sync Issue</option>
-          <option value="holiday">Off-Hours & Holiday Work Pressure</option>
-          <option value="target">Unrealistic Month-End Collection Pressure</option>
-        </select>
-
-        <label>Subject</label>
-        <input type="text" id="mail-subject" placeholder="Operational Feedback / System Issue" />
-
-        <label>Message (Auto-Scanned by Identity Guard)</label>
-        <textarea id="mail-body" oninput="liveGuardScan()" placeholder="Describe the issue in neutral corporate language..."></textarea>
-
-        <div id="guard-warning" class="alert-box alert-warn"></div>
-        <div id="mail-status" class="alert-box"></div>
-
-        <button class="btn btn-primary" onclick="sendAnonymousMail()">Send via Relay (Direct)</button>
-        <button class="btn btn-success" onclick="copyCleanMail()">Copy Clean Text (For Direct Gmail - Zero Spam)</button>
-      </div>
-    </div>
-
-    <!-- TAB 2: 5:30 PM OVERTIME TRACKER -->
-    <div id="tab-ot" class="tab-content">
-      <div class="card">
-        <h2>5:30 PM Late-Hours Tracker</h2>
-        <p class="desc">Record post-5:30 PM work with automatic GPS location and timestamp proof.</p>
-
-        <label>Reason for Late Work</label>
-        <select id="ot-reason">
-          <option value="Branch Manager Instruction">Branch Manager Instruction</option>
-          <option value="Month-End Target Pressure">Month-End Target Pressure</option>
-          <option value="Delinquency / Field Collection">Delinquency / Field Collection</option>
-          <option value="System / Cash Tally Delay">System / Cash Tally Delay</option>
-        </select>
-
-        <label>Additional Note (Optional)</label>
-        <input type="text" id="ot-note" placeholder="e.g., Asked to stay till 7:30 PM for reporting" />
-
-        <button class="btn btn-success" onclick="logOvertime()">Log 5:30+ PM Work With GPS</button>
-        <button class="btn btn-outline" onclick="exportLogs('ot')">Copy Monthly Overtime Report</button>
-      </div>
-      <div id="ot-list"></div>
-    </div>
-
-    <!-- TAB 3: INCIDENT & EVIDENCE LOCKER -->
-    <div id="tab-vault" class="tab-content">
-      <div class="card">
-        <h2>Incident & Retaliation Locker</h2>
-        <p class="desc">Document threats, unfair memos, or grudge actions with GPS & timestamp.</p>
-
-        <label>Person / Role Involved</label>
-        <input type="text" id="inc-person" placeholder="e.g., Branch Manager / Area Manager" />
-
-        <label>What Happened? (Exact Words / Action)</label>
-        <textarea id="inc-desc" placeholder="Record exact details, call time, or WhatsApp instruction..."></textarea>
-
-        <button class="btn btn-danger" onclick="logIncident()">Save Timestamped Evidence</button>
-        <button class="btn btn-outline" onclick="exportLogs('inc')">Copy All Evidence Logs</button>
-      </div>
-      <div id="inc-list"></div>
-    </div>
-
-    <!-- TAB 4: HR LEGAL NOTICE GENERATOR -->
-    <div id="tab-hr" class="tab-content">
-      <div class="card">
-        <h2>HR Legal Notice & Reply Generator</h2>
-        <p class="desc">Generate formal legal representations citing Kerala Labour Laws & SAMADHAN Portal.</p>
-
-        <label>Your Full Name</label>
-        <input type="text" id="hr-name" placeholder="Your Name" oninput="generateHRDraft()" />
-
-        <label>Employee ID & Designation</label>
-        <input type="text" id="hr-empid" placeholder="e.g., EMP1234 - Senior Relationship Officer" oninput="generateHRDraft()" />
-
-        <label>Select Situation</label>
-        <select id="hr-type" onchange="generateHRDraft()">
-          <option value="retaliation">Workplace Victimization / Grudge Harassment</option>
-          <option value="termination">Unfair Termination / Forced Resignation</option>
-          <option value="dues">Withholding Salary / Relieving Letter / PF</option>
-        </select>
-
-        <label>Generated Legal Representation</label>
-        <textarea id="hr-output" style="min-height: 220px;"></textarea>
-
-        <button class="btn btn-primary" onclick="copyHRDraft()">Copy Legal Draft</button>
-      </div>
-    </div>
-
-    <!-- TAB 5: EMPLOYEE LAWS & RIGHTS HANDBOOK -->
-    <div id="tab-laws" class="tab-content">
-      <div class="card">
-        <h2>Employee Rights & Statutory Protections</h2>
-        <div class="law-block">
-          <h3>1. Protection Against Arbitrary Dismissal</h3>
-          <p><strong>Kerala Shops & Commercial Establishments Act, 1960 (Sec 18) & Industrial Disputes Act (Sec 25F):</strong> Employees with 6+ months of continuous service cannot be dismissed without reasonable cause, prior notice/wages, and a fair Domestic Enquiry following Natural Justice.</p>
+    <!-- Normal Medium-Sized Calculator -->
+    <div class="calc-container" id="calcView">
+        <div class="calc-display">
+            <div class="calc-history" id="history"></div>
+            <input type="text" class="calc-screen" id="display" value="0" readonly>
         </div>
-        <div class="law-block">
-          <h3>2. Working Hours, Weekly Off & Overtime</h3>
-          <p><strong>Kerala Shops Act (Secs 6, 7, 8 & 11):</strong> Standard work is 8 hrs/day (48 hrs/week) with one mandatory weekly off. Work beyond normal hours entitles employees to overtime wages at twice the ordinary rate or compensatory off.</p>
-        </div>
-        <div class="law-block">
-          <h3>3. Unfair Labour Practices & Retaliation</h3>
-          <p><strong>Industrial Disputes Act, 1947 (Fifth Schedule):</strong> Victimizing employees, coercing resignations, or issuing malafide transfers for raising genuine workplace concerns is an illegal Unfair Labour Practice.</p>
-        </div>
-        <div class="law-block">
-          <h3>4. Wages & Provident Fund</h3>
-          <p><strong>Payment of Wages Act, 1936 & EPF Act:</strong> Earned salary and statutory dues cannot be withheld arbitrarily. Complaints can be filed online via <strong>SAMADHAN Portal (samadhan.labour.gov.in)</strong>, <strong>EPFiGMS</strong>, or before the <strong>Assistant Labour Officer (ALO)</strong>.</p>
-        </div>
-      </div>
+        <div class="calc-grid">
+            <button class="btn btn-clear" onclick="clearDisplay()">C</button>
+            <button class="btn btn-op" onclick="deleteLast()">⌫</button>
+            <button class="btn btn-op" onclick="appendOp('%')">%</button>
+            <button class="btn btn-op" onclick="appendOp('/')">÷</button>
 
-      <div class="card">
-        <h2>Mandatory Employee Compliance (Stay Safe)</h2>
-        <div class="law-block">
-          <h3>1. Zero Cash / EMI Discrepancy</h3>
-          <p>Deposit all collected EMIs on the same day with official receipts. Never hold company funds personally.</p>
+            <button class="btn" onclick="appendNum('7')">7</button>
+            <button class="btn" onclick="appendNum('8')">8</button>
+            <button class="btn" onclick="appendNum('9')">9</button>
+            <button class="btn btn-op" onclick="appendOp('*')">×</button>
+
+            <button class="btn" onclick="appendNum('4')">4</button>
+            <button class="btn" onclick="appendNum('5')">5</button>
+            <button class="btn" onclick="appendNum('6')">6</button>
+            <button class="btn btn-op" onclick="appendOp('-')">−</button>
+
+            <button class="btn" onclick="appendNum('1')">1</button>
+            <button class="btn" onclick="appendNum('2')">2</button>
+            <button class="btn" onclick="appendNum('3')">3</button>
+            <button class="btn btn-op" onclick="appendOp('+')">+</button>
+
+            <button class="btn" onclick="appendNum('00')">00</button>
+            <button class="btn" onclick="appendNum('0')">0</button>
+            <button class="btn" onclick="appendNum('.')">.</button>
+            <button class="btn btn-eq" onclick="calculate()">=</button>
         </div>
-        <div class="law-block">
-          <h3>2. Data Privacy (IT Act Sec 43 & 72)</h3>
-          <p>Never share customer Aadhaar, PAN, or loan account numbers in external emails or personal chats.</p>
-        </div>
-        <div class="law-block" style="border:none;">
-          <h3>3. RBI Fair Practices Code</h3>
-          <p>Conduct recovery strictly between 8:00 AM and 7:00 PM using respectful language.</p>
-        </div>
-      </div>
     </div>
 
-    <!-- TAB 6: IDENTITY GUARD & API SETTINGS -->
-    <div id="tab-settings" class="tab-content">
-      <div class="card">
-        <h2>Smart Identity Guard (Blocked Clues)</h2>
-        <p class="desc">Comma-separated words that will be automatically erased if typed in an anonymous mail.</p>
-        <textarea id="blocked-words" style="min-height: 70px;">adithyan, nooranad, anutha, alappuzha, muthoot, trivio, നൂറനാട്, ആദിത്യൻ</textarea>
-        <button class="btn btn-primary" onclick="saveSettings()">Save Settings & Blocklist</button>
-      </div>
+    <!-- Clean White Desk Interface -->
+    <div class="desk-container" id="deskView">
+        <div class="desk-header">
+            <span class="desk-title">Employee Desk</span>
+            <button class="lock-btn" onclick="lockDesk()">Lock</button>
+        </div>
 
-      <div class="card">
-        <h2>EmailJS Configuration (Bring Your Own Key)</h2>
-        <p class="desc">Pre-configured with your keys. Others can replace these with their own keys.</p>
-        <label>Service ID</label>
-        <input type="text" id="cfg-service" value="service_p6yetq5" />
-        <label>Template ID</label>
-        <input type="text" id="cfg-template" value="template_nqoafar" />
-        <label>Public Key</label>
-        <input type="text" id="cfg-pubkey" value="3lZV1e9tBhuuJ_rRw" />
-        <button class="btn btn-success" onclick="saveSettings()">Update API Keys</button>
-      </div>
+        <div class="form-group">
+            <label for="toEmail">Recipient Email</label>
+            <input type="email" id="toEmail" placeholder="hr@company.com">
+        </div>
+
+        <div class="form-group">
+            <label for="templateSelect">Quick Templates</label>
+            <select id="templateSelect" onchange="applyTemplate()">
+                <option value="">-- Select a template or write custom --</option>
+                <option value="sync">Mahila Mitra Payment Sync Issue</option>
+                <option value="workload">Holiday & Month-End Schedule Feedback</option>
+                <option value="system">System / Portal Technical Escalation</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" placeholder="Enter email subject">
+        </div>
+
+        <div class="form-group">
+            <label for="message">Message</label>
+            <textarea id="message" placeholder="Write your message clearly..."></textarea>
+        </div>
+
+        <div class="action-row">
+            <button class="copy-btn" onclick="copyText()">Copy Text</button>
+            <button class="send-btn" id="sendBtn" onclick="sendEmail()">Send Message</button>
+        </div>
+
+        <div class="status-msg" id="statusMsg"></div>
     </div>
-  </div>
 
-  <script>
-    const SECRET_PIN = "1999";
-    let calcExp = "";
+    <script>
+        // Initialize EmailJS with your Public Key
+        (function() {
+            emailjs.init({
+                publicKey: "3lZV1e9tBhuuJ_rRw"
+            });
+        })();
 
-    function calcInput(val) {
-      calcExp += val;
-      document.getElementById("calc-display").innerText = calcExp;
-    }
+        let currentInput = "0";
+        let shouldReset = false;
 
-    function calcClear() {
-      calcExp = "";
-      document.getElementById("calc-display").innerText = "0";
-    }
+        const display = document.getElementById("display");
+        const history = document.getElementById("history");
 
-    function calcEqual() {
-      if (calcExp === SECRET_PIN) {
-        calcClear();
-        document.getElementById("calc-screen").style.display = "none";
-        document.getElementById("vault-app").style.display = "block";
-        initApp();
-        return;
-      }
-      try {
-        let res = Function('"use strict";return (' + calcExp + ')')();
-        calcExp = String(res);
-        document.getElementById("calc-display").innerText = calcExp;
-      } catch (e) {
-        document.getElementById("calc-display").innerText = "Error";
-        calcExp = "";
-      }
-    }
-
-    function lockApp() {
-      document.getElementById("vault-app").style.display = "none";
-      document.getElementById("calc-screen").style.display = "flex";
-    }
-
-    function openTab(tabId, btn) {
-      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      btn.classList.add("active");
-    }
-
-    function initApp() {
-      const savedWords = localStorage.getItem("shield_blocked_words");
-      if (savedWords) document.getElementById("blocked-words").value = savedWords;
-
-      const sId = localStorage.getItem("shield_service_id");
-      const tId = localStorage.getItem("shield_template_id");
-      const pKey = localStorage.getItem("shield_public_key");
-      if (sId) document.getElementById("cfg-service").value = sId;
-      if (tId) document.getElementById("cfg-template").value = tId;
-      if (pKey) document.getElementById("cfg-pubkey").value = pKey;
-
-      emailjs.init(document.getElementById("cfg-pubkey").value.trim());
-      renderLogs();
-      generateHRDraft();
-    }
-
-    function saveSettings() {
-      localStorage.setItem("shield_blocked_words", document.getElementById("blocked-words").value);
-      localStorage.setItem("shield_service_id", document.getElementById("cfg-service").value.trim());
-      localStorage.setItem("shield_template_id", document.getElementById("cfg-template").value.trim());
-      localStorage.setItem("shield_public_key", document.getElementById("cfg-pubkey").value.trim());
-      emailjs.init(document.getElementById("cfg-pubkey").value.trim());
-      alert("Settings & Identity Guard updated!");
-    }
-
-    function sanitizeText(text) {
-      const rawWords = document.getElementById("blocked-words").value.split(",");
-      let cleaned = text;
-      let triggered = false;
-
-      rawWords.forEach(w => {
-        const word = w.trim();
-        if (word.length > 1) {
-          const regex = new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "gi");
-          if (regex.test(cleaned)) {
-            triggered = true;
-            cleaned = cleaned.replace(regex, "[REDACTED]");
-          }
+        function updateScreen() {
+            display.value = currentInput;
         }
-      });
 
-      const numRegex = /\b\d{8,14}\b/g;
-      if (numRegex.test(cleaned)) {
-        triggered = true;
-        cleaned = cleaned.replace(numRegex, "[ID-REMOVED]");
-      }
-      return { cleaned, triggered };
-    }
+        function appendNum(num) {
+            if (currentInput === "0" || shouldReset) {
+                currentInput = num === "." ? "0." : num;
+                shouldReset = false;
+            } else {
+                if (num === "." && currentInput.includes(".")) return;
+                currentInput += num;
+            }
+            updateScreen();
+        }
 
-    function liveGuardScan() {
-      const bodyEl = document.getElementById("mail-body");
-      const warnEl = document.getElementById("guard-warning");
-      const { cleaned, triggered } = sanitizeText(bodyEl.value);
-      if (triggered) {
-        bodyEl.value = cleaned;
-        warnEl.style.display = "block";
-        warnEl.innerText = "Identity Guard Alert: A personal name, branch clue, or number was automatically removed.";
-      }
-    }
+        function appendOp(op) {
+            shouldReset = false;
+            const lastChar = currentInput.slice(-1);
+            if (["+", "-", "*", "/", "%"].includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + op;
+            } else {
+                currentInput += op;
+            }
+            updateScreen();
+        }
 
-    function applyPresetEmail() {
-      const val = document.getElementById("preset-email").value;
-      if (val) document.getElementById("to-email").value = val;
-    }
+        function clearDisplay() {
+            currentInput = "0";
+            history.textContent = "";
+            updateScreen();
+        }
 
-    function applyQuickTemplate() {
-      const type = document.getElementById("quick-template").value;
-      const sub = document.getElementById("mail-subject");
-      const body = document.getElementById("mail-body");
+        function deleteLast() {
+            if (currentInput.length > 1) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = "0";
+            }
+            updateScreen();
+        }
 
-      if (type === "sys") {
-        sub.value = "Request for Review: Mahila Mitra Payment Sync Delay";
-        body.value = "Dear Team,\n\nWe would like to bring to your kind attention a recurring technical delay where customer EMI payments completed through Mahila Mitra are not updating promptly in the system. When tickets are closed with only standard refund remarks instead of resolving the sync issue, customers hesitate to pay upcoming EMIs.\n\nKindly look into this technical issue for a permanent resolution.\n\nRegards,\nField Operations Staff";
-      } else if (type === "holiday") {
-        sub.value = "Feedback Regarding Off-Hours and Holiday Work Schedule";
-        body.value = "Dear HR Team,\n\nThis is to politely bring to your notice that field staff are frequently asked to work late beyond 5:30 PM as well as on scheduled holidays and Sundays without prior formal approval or compensatory off.\n\nWe request HR intervention to ensure standard working hours and fair work-life balance.\n\nRegards,\nConcerned Employee";
-      } else if (type === "target") {
-        sub.value = "Operational Feedback on Daily Collection Follow-ups";
-        body.value = "Dear Management,\n\nField officers are facing intense late-night follow-up calls and verbal pressure regarding daily collection targets despite consistent field efforts. A supportive and compliant approach will help maintain better long-term portfolio quality.\n\nRegards,\nField Team";
-      }
-    }
+        function calculate() {
+            // Secret Unlock Trigger: 1999=
+            if (currentInput === "1999") {
+                currentInput = "0";
+                updateScreen();
+                document.getElementById("calcView").style.display = "none";
+                document.getElementById("deskView").style.display = "block";
+                return;
+            }
 
-    function copyCleanMail() {
-      const subject = sanitizeText(document.getElementById("mail-subject").value.trim()).cleaned;
-      const message = sanitizeText(document.getElementById("mail-body").value.trim()).cleaned;
-      const statusEl = document.getElementById("mail-status");
+            try {
+                history.textContent = currentInput;
+                let result = eval(currentInput);
+                if (!Number.isInteger(result)) {
+                    result = parseFloat(result.toFixed(6));
+                }
+                currentInput = String(result);
+                shouldReset = true;
+                updateScreen();
+            } catch (e) {
+                currentInput = "Error";
+                shouldReset = true;
+                updateScreen();
+            }
+        }
 
-      if (!message) {
-        statusEl.className = "alert-box alert-warn";
-        statusEl.style.display = "block";
-        statusEl.innerText = "Message cannot be empty.";
-        return;
-      }
+        function lockDesk() {
+            document.getElementById("deskView").style.display = "none";
+            document.getElementById("calcView").style.display = "block";
+            document.getElementById("statusMsg").style.display = "none";
+        }
 
-      const fullText = (subject ? `Subject: ${subject}\n\n` : "") + message;
-      navigator.clipboard.writeText(fullText);
-      statusEl.className = "alert-box alert-ok";
-      statusEl.style.display = "block";
-      statusEl.innerText = "Clean text copied! Open Gmail (smart.desk.alert2026@gmail.com) and paste to send directly to Inbox.";
-    }
+        function applyTemplate() {
+            const val = document.getElementById("templateSelect").value;
+            const sub = document.getElementById("subject");
+            const msg = document.getElementById("message");
 
-    function sendAnonymousMail() {
-      const toEmail = document.getElementById("to-email").value.trim();
-      const subject = sanitizeText(document.getElementById("mail-subject").value.trim()).cleaned;
-      const message = sanitizeText(document.getElementById("mail-body").value.trim()).cleaned;
-      const statusEl = document.getElementById("mail-status");
+            if (val === "sync") {
+                sub.value = "Recurring Mahila Mitra Payment Sync & System Update Issue";
+                msg.value = "Dear Team,\n\nWe are experiencing a recurring technical issue where customer EMI payments made via Mahila Mitra are not reflecting promptly in the system. Standard ticket closures without root-cause resolution are leading to customer dissatisfaction and reluctance toward upcoming EMI payments.\n\nKindly escalate this to the technical team for a permanent fix.\n\nRegards,\nField Operations Staff";
+            } else if (val === "workload") {
+                sub.value = "Feedback Regarding Month-End Sunday & Holiday Work Schedule";
+                msg.value = "Dear HR Team,\n\nI would like to share feedback regarding the current branch work schedule, specifically concerning mandatory attendance on month-end Sundays and select second Saturdays. Having clearer guidelines and compensatory rest policies would greatly help field staff maintain work-life balance and productivity.\n\nThank you for your consideration.\n\nRegards,\nBranch Staff";
+            } else if (val === "system") {
+                sub.value = "Technical Support Escalation: Portal & Collection Update Delay";
+                msg.value = "Dear IT Support Team,\n\nSeveral field collection entries are facing synchronization delays in the central portal. Please review the server sync logs and provide a permanent resolution.\n\nRegards,\nField Operations Staff";
+            }
+        }
 
-      if (!toEmail || !toEmail.includes("@")) {
-        statusEl.className = "alert-box alert-warn";
-        statusEl.style.display = "block";
-        statusEl.innerText = "Please enter a valid recipient email address.";
-        return;
-      }
-      if (!subject || !message) {
-        statusEl.className = "alert-box alert-warn";
-        statusEl.style.display = "block";
-        statusEl.innerText = "Subject and Message cannot be empty.";
-        return;
-      }
+        function copyText() {
+            const sub = document.getElementById("subject").value;
+            const msg = document.getElementById("message").value;
+            const fullText = `Subject: ${sub}\n\n${msg}`;
+            navigator.clipboard.writeText(fullText).then(() => {
+                showStatus("Copied to clipboard!", "success");
+            });
+        }
 
-      statusEl.className = "alert-box alert-ok";
-      statusEl.style.display = "block";
-      statusEl.innerText = "Sending via relay...";
+        function sendEmail() {
+            const toEmail = document.getElementById("toEmail").value.trim();
+            const subject = document.getElementById("subject").value.trim();
+            const message = document.getElementById("message").value.trim();
+            const sendBtn = document.getElementById("sendBtn");
 
-      const serviceId = document.getElementById("cfg-service").value.trim();
-      const templateId = document.getElementById("cfg-template").value.trim();
+            if (!toEmail || !subject || !message) {
+                showStatus("Please fill in Recipient Email, Subject, and Message.", "error");
+                return;
+            }
 
-      emailjs.send(serviceId, templateId, {
-        to_email: toEmail,
-        subject: subject,
-        message: message
-      }).then(() => {
-        statusEl.className = "alert-box alert-ok";
-        statusEl.innerText = "Sent successfully via relay!";
-        document.getElementById("mail-body").value = "";
-      }).catch(() => {
-        statusEl.className = "alert-box alert-warn";
-        statusEl.innerText = "Failed to send. Check internet connection or EmailJS quota.";
-      });
-    }
+            if (toEmail.toLowerCase().includes("trivio")) {
+                showStatus("Blocked email address.", "error");
+                return;
+            }
 
-    function getGPS(callback) {
-      if (!navigator.geolocation) {
-        callback("GPS Unavailable");
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        pos => callback(`${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`),
-        () => callback("Location Permission Denied"),
-        { timeout: 6000 }
-      );
-    }
+            sendBtn.disabled = true;
+            sendBtn.textContent = "Sending...";
 
-    function logOvertime() {
-      const reason = document.getElementById("ot-reason").value;
-      const note = document.getElementById("ot-note").value.trim();
-      getGPS(coords => {
-        const logs = JSON.parse(localStorage.getItem("shield_ot_logs") || "[]");
-        logs.unshift({
-          time: new Date().toLocaleString(),
-          gps: coords,
-          reason: reason,
-          note: note || "Post 5:30 PM duty"
-        });
-        localStorage.setItem("shield_ot_logs", JSON.stringify(logs));
-        document.getElementById("ot-note").value = "";
-        renderLogs();
-        alert("Overtime logged with timestamp & GPS!");
-      });
-    }
+            const templateParams = {
+                to_email: toEmail,
+                subject: subject,
+                message: message,
+                reply_to: "smart.desk.alert2026@gmail.com"
+            };
 
-    function logIncident() {
-      const person = document.getElementById("inc-person").value.trim();
-      const desc = document.getElementById("inc-desc").value.trim();
-      if (!desc) return alert("Please enter incident details.");
+            // Using your Brevo Service ID: service_gn0f5o5
+            emailjs.send("service_gn0f5o5", "template_nqoafar", templateParams)
+                .then(function() {
+                    showStatus("Message sent successfully to Inbox!", "success");
+                    document.getElementById("message").value = "";
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = "Send Message";
+                }, function(error) {
+                    showStatus("Failed to send: " + JSON.stringify(error), "error");
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = "Send Message";
+                });
+        }
 
-      getGPS(coords => {
-        const logs = JSON.parse(localStorage.getItem("shield_inc_logs") || "[]");
-        logs.unshift({
-          time: new Date().toLocaleString(),
-          gps: coords,
-          person: person || "Unspecified",
-          desc: desc
-        });
-        localStorage.setItem("shield_inc_logs", JSON.stringify(logs));
-        document.getElementById("inc-person").value = "";
-        document.getElementById("inc-desc").value = "";
-        renderLogs();
-        alert("Incident saved securely in Evidence Locker!");
-      });
-    }
-
-    function renderLogs() {
-      const otLogs = JSON.parse(localStorage.getItem("shield_ot_logs") || "[]");
-      document.getElementById("ot-list").innerHTML = otLogs.map(l => `
-        <div class="log-item">
-          <small>${l.time} | GPS: ${l.gps}</small>
-          <strong>${l.reason}</strong>: ${l.note}
-        </div>
-      `).join("");
-
-      const incLogs = JSON.parse(localStorage.getItem("shield_inc_logs") || "[]");
-      document.getElementById("inc-list").innerHTML = incLogs.map(l => `
-        <div class="log-item">
-          <small>${l.time} | GPS: ${l.gps}</small>
-          <strong>Against: ${l.person}</strong><br/>${l.desc}
-        </div>
-      `).join("");
-    }
-
-    function exportLogs(type) {
-      if (type === "ot") {
-        const logs = JSON.parse(localStorage.getItem("shield_ot_logs") || "[]");
-        const text = logs.map((l, i) => `${i+1}. [${l.time}] (${l.gps}) - ${l.reason}: ${l.note}`).join("\n");
-        navigator.clipboard.writeText("OVERTIME LOG REPORT:\n\n" + (text || "No records."));
-        alert("Overtime report copied to clipboard!");
-      } else {
-        const logs = JSON.parse(localStorage.getItem("shield_inc_logs") || "[]");
-        const text = logs.map((l, i) => `${i+1}. [${l.time}] (${l.gps}) - ${l.person}: ${l.desc}`).join("\n");
-        navigator.clipboard.writeText("WORKPLACE INCIDENT LOGS:\n\n" + (text || "No records."));
-        alert("Incident evidence logs copied to clipboard!");
-      }
-    }
-
-    function generateHRDraft() {
-      const name = document.getElementById("hr-name").value.trim() || "[Your Full Name]";
-      const empId = document.getElementById("hr-empid").value.trim() || "[Employee ID & Designation]";
-      const type = document.getElementById("hr-type").value;
-      const out = document.getElementById("hr-output");
-
-      if (type === "retaliation") {
-        out.value = `Subject: Formal Representation Against Workplace Victimization & Unfair Labour Practices - ${empId}\n\nDear Head of Human Resources,\n\nI am writing to formally place on record the ongoing workplace harassment and retaliatory actions directed against me following the raising of genuine operational and work-schedule concerns.\n\nPlease note that any retaliatory conduct violates the Principles of Natural Justice and constitutes an "Unfair Labour Practice" under the Fifth Schedule of the Industrial Disputes Act, 1947, as well as Sections 11 and 18 of the Kerala Shops and Commercial Establishments Act, 1960.\n\nI have maintained a timestamped log of all communications and instructions. Kindly intervene immediately to ensure a fair, unbiased work environment. Failing resolution, I will be constrained to escalate these documented records before the Assistant Labour Officer (ALO) and the SAMADHAN Portal (Ministry of Labour & Employment).\n\nYours sincerely,\n${name}\n${empId}`;
-      } else if (type === "termination") {
-        out.value = `Subject: Formal Objection to Arbitrary Termination / Coerced Resignation - ${empId}\n\nDear Head of Human Resources,\n\nI wish to place on record my formal objection to the undue pressure to resign / threat of arbitrary termination without any valid misconduct or fair Domestic Enquiry.\n\nUnder Section 18 of the Kerala Shops and Commercial Establishments Act, 1960 and Section 25F of the Industrial Disputes Act, 1947, termination without reasonable cause, due notice, and an opportunity to be heard is unlawful.\n\nI request management to withdraw any such arbitrary action immediately, failing which I shall seek statutory redressal before the Labour Commissionerate (ALO/DLO) and the SAMADHAN Portal.\n\nYours sincerely,\n${name}\n${empId}`;
-      } else {
-        out.value = `Subject: Demand for Release of Pending Wages & Relieving Documents - ${empId}\n\nDear HR Team,\n\nDespite fulfilling my duties and following due process, my earned salary / full and final settlement / relieving documents are being unlawfully withheld.\n\nUnder the Payment of Wages Act, 1936, withholding earned remuneration is illegal. Kindly release all pending dues and documents within 7 working days to avoid formal escalation to the Labour Department and EPFO Grievance Portal (EPFiGMS).\n\nYours sincerely,\n${name}\n${empId}`;
-      }
-    }
-
-    function copyHRDraft() {
-      const out = document.getElementById("hr-output");
-      navigator.clipboard.writeText(out.value);
-      alert("Legal notice copied! Paste it into your official email.");
-    }
-  </script>
+        function showStatus(text, type) {
+            const status = document.getElementById("statusMsg");
+            status.textContent = text;
+            status.className = "status-msg " + (type === "success" ? "status-success" : "status-error");
+            status.style.display = "block";
+            setTimeout(() => {
+                status.style.display = "none";
+            }, 4000);
+        }
+    </script>
 </body>
 </html>
